@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VOID</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:#000;overflow:hidden;font-family:'Courier New',monospace;}
+#c{display:block;width:100vw;height:100vh;position:fixed;top:0;left:0;}
+#bar-top{position:fixed;top:0;left:0;right:0;height:56px;background:#000;z-index:20;}
+#bar-bot{position:fixed;bottom:0;left:0;right:0;height:155px;background:#000;z-index:20;}
+#caption-area{position:fixed;bottom:0;left:0;right:0;height:155px;z-index:30;display:flex;flex-direction:column;justify-content:flex-end;padding:0 60px 18px;}
+#caption-name{font-size:.62rem;letter-spacing:.35em;color:rgba(190,70,70,.75);text-transform:uppercase;margin-bottom:7px;}
+#caption-text{font-size:1rem;color:rgba(220,218,208,.93);line-height:1.72;letter-spacing:.03em;min-height:50px;font-style:italic;text-shadow:0 2px 10px rgba(0,0,0,.95);}
+#choices{position:fixed;bottom:162px;left:0;right:0;z-index:30;display:flex;gap:10px;justify-content:center;padding:0 40px;flex-wrap:wrap;}
+.ch{background:rgba(0,0,0,.78);border:1px solid rgba(200,200,195,.18);color:rgba(218,215,200,.88);font-family:'Courier New',monospace;font-size:.78rem;letter-spacing:.14em;padding:10px 20px;cursor:pointer;transition:all .22s;text-transform:uppercase;backdrop-filter:blur(6px);}
+.ch:hover{border-color:rgba(220,50,50,.7);color:#fff;background:rgba(70,0,0,.55);box-shadow:0 0 18px rgba(210,40,40,.22);}
+.ch::before{content:'› ';color:rgba(195,55,55,.65);}
+#hud{position:fixed;top:0;left:0;right:0;height:56px;z-index:31;display:flex;align-items:center;justify-content:space-between;padding:0 28px;}
+#ch-name{font-size:.62rem;letter-spacing:.32em;color:rgba(175,172,155,.42);text-transform:uppercase;}
+#san-wrap{display:flex;align-items:center;gap:9px;}
+#san-lbl{font-size:.58rem;letter-spacing:.22em;color:rgba(175,70,70,.52);text-transform:uppercase;}
+#san-track{width:78px;height:2px;background:rgba(255,255,255,.09);}
+#san-fill{height:100%;width:100%;background:#b82828;transition:width .9s;box-shadow:0 0 5px rgba(185,40,40,.55);}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:50;}
+#redfl{position:fixed;inset:0;background:rgba(120,0,0,0);pointer-events:none;z-index:14;transition:background 1.5s;}
+#vign{position:fixed;inset:0;background:radial-gradient(ellipse at center,transparent 42%,rgba(0,0,0,.62)100%);pointer-events:none;z-index:15;}
+#scan{position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.028)2px,rgba(0,0,0,.028)4px);pointer-events:none;z-index:16;opacity:.5;}
+#blood{position:fixed;inset:0;pointer-events:none;z-index:12;overflow:hidden;}
+.drip{position:absolute;top:0;border-radius:0 0 3px 3px;background:linear-gradient(180deg,#780000,#2b0000);animation:da linear forwards;}
+@keyframes da{0%{transform:scaleY(0);transform-origin:top;opacity:.88;}100%{transform:scaleY(1);opacity:0;}}
+#jsc{position:fixed;inset:0;z-index:200;display:none;background:#000;}
+#title{position:fixed;inset:0;background:#000;z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;}
+#title h1{font-size:clamp(5rem,20vw,11rem);color:#fff;letter-spacing:.05em;text-shadow:0 0 60px rgba(215,40,40,.55),0 0 120px rgba(215,40,40,.18);animation:tflk 5s infinite;}
+#title .sub{font-size:.68rem;letter-spacing:.44em;color:rgba(195,72,72,.62);text-transform:uppercase;margin-top:5px;}
+#title .desc{font-size:.8rem;color:rgba(155,152,142,.5);line-height:1.9;max-width:360px;margin:26px auto;font-style:italic;}
+#title button{background:transparent;border:1px solid rgba(215,42,42,.5);color:rgba(215,42,42,.85);font-family:'Courier New',monospace;font-size:.76rem;letter-spacing:.4em;text-transform:uppercase;padding:13px 40px;cursor:pointer;transition:all .3s;}
+#title button:hover{background:rgba(90,0,0,.2);box-shadow:0 0 28px rgba(215,42,42,.28);}
+#title .warn{font-size:.6rem;color:rgba(115,35,35,.52);letter-spacing:.18em;margin-top:16px;}
+@keyframes tflk{0%,90%,100%{opacity:1}91%{opacity:.2}92%{opacity:1}93%{opacity:.04}94%{opacity:.88}}
+#endscreen{position:fixed;inset:0;background:rgba(0,0,0,.97);z-index:250;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px;}
+#end-title{font-size:clamp(2rem,8vw,4.5rem);letter-spacing:.08em;margin-bottom:18px;}
+#end-title.dead{color:#dc2828;text-shadow:0 0 38px rgba(215,40,40,.42);}
+#end-title.sur{color:#90d890;text-shadow:0 0 38px rgba(90,210,90,.28);}
+#end-msg{font-size:.86rem;color:rgba(175,172,162,.6);line-height:1.9;max-width:460px;font-style:italic;margin-bottom:30px;}
+#end-btn{background:transparent;border:1px solid rgba(175,172,162,.22);color:rgba(175,172,162,.48);font-family:'Courier New',monospace;font-size:.7rem;letter-spacing:.3em;text-transform:uppercase;padding:10px 28px;cursor:pointer;transition:all .3s;}
+#end-btn:hover{border-color:rgba(215,42,42,.48);color:rgba(215,42,42,.7);}
+@media(max-width:600px){#caption-area{padding:0 18px 14px;}#caption-text{font-size:.88rem;}#choices{padding:0 14px;gap:7px;}#bar-bot{height:195px;}#caption-area{height:195px;}#choices{bottom:205px;}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="bar-top"></div><div id="bar-bot"></div>
+<div id="vign"></div><div id="scan"></div><div id="redfl"></div>
+<div id="flash"></div><div id="blood"></div><div id="jsc"></div>
+<div id="hud">
+  <div id="ch-name">Chapter I</div>
+  <div id="san-wrap"><div id="san-lbl">Sanity</div><div id="san-track"><div id="san-fill"></div></div></div>
+</div>
+<div id="caption-area"><div id="caption-name">???</div><div id="caption-text"></div></div>
+<div id="choices"></div>
+<div id="title">
+  <h1>VOID</h1><div class="sub">Cinematic Horror</div>
+  <div class="desc">Three places. One way out. Something is always in the room with you.</div>
+  <button onclick="startGame()">— Begin —</button>
+  <div class="warn">⚠ Headphones · Dark room · 3D browser game</div>
+</div>
+<div id="endscreen">
+  <div id="end-title"></div><div id="end-msg"></div>
+  <button id="end-btn" onclick="location.reload()">↺ Play Again</button>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ══ AUDIO ══
+const AC=new(window.AudioContext||window.webkitAudioContext)();
+const goAC=()=>{if(AC.state==='suspended')AC.resume();};
+document.addEventListener('click',goAC,{once:true});
+function tone(f,t='sine',d=.3,v=.1,s=0){try{const o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);o.type=t;o.frequency.setValueAtTime(f,AC.currentTime+s);g.gain.setValueAtTime(0,AC.currentTime+s);g.gain.linearRampToValueAtTime(v,AC.currentTime+s+.02);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+s+d);o.start(AC.currentTime+s);o.stop(AC.currentTime+s+d+.1);}catch(e){}}
+function noise(d=.2,v=.06,bp=600){try{const buf=AC.createBuffer(1,Math.ceil(AC.sampleRate*d),AC.sampleRate),dat=buf.getChannelData(0);for(let i=0;i<dat.length;i++)dat[i]=Math.random()*2-1;const src=AC.createBufferSource();src.buffer=buf;const fi=AC.createBiquadFilter();fi.type='bandpass';fi.frequency.value=bp;fi.Q.value=.5;const g=AC.createGain();g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);src.connect(fi);fi.connect(g);g.connect(AC.destination);src.start();src.stop(AC.currentTime+d+.1);}catch(e){}}
+const sfx={
+  step:()=>noise(.07,.038,240+Math.random()*130),
+  creak:()=>{tone(85,'sawtooth',.55,.032);noise(.28,.022,170);},
+  door:()=>{noise(.38,.072,195);tone(62,'sawtooth',.42,.038,.06);},
+  scream:()=>{for(let i=0;i<6;i++)tone(175+i*88,'sawtooth',.48+i*.1,.088,i*.07);noise(1.5,.13,380);},
+  heart:()=>{tone(50,'sine',.1,.2);tone(46,'sine',.1,.15,.13);},
+  whisper:()=>{noise(.72,.024,2400+Math.random()*900);noise(.45,.014,3400);},
+  amb:()=>{tone(36+Math.random()*14,'sine',3+Math.random(),.028);noise(2,.013,75);},
+  moan:()=>{tone(80+Math.random()*30,'sine',1.2,.04);tone(60,'sawtooth',.8,.02,.3);},
+  scratch:()=>{noise(.15,.05,800);noise(.1,.03,1200,.08);},
+  survive:()=>{tone(440,'sine',.3,.1);tone(550,'sine',.3,.07,.18);tone(660,'sine',.5,.05,.34);},
+  death:()=>{for(let i=0;i<5;i++)tone(52-i*6,'sawtooth',1+i*.2,.1,i*.28);noise(2,.13,115);}
+};
+let ambInt,hbInt;
+function startAmb(){sfx.amb();ambInt=setInterval(sfx.amb,3700);}
+function stopAmb(){clearInterval(ambInt);}
+function startHB(ms=1100){hbInt=setInterval(sfx.heart,ms);}
+function stopHB(){clearInterval(hbInt);}
+
+// ══ THREE SETUP ══
+const renderer=new THREE.WebGLRenderer({canvas:document.getElementById('c'),antialias:true});
+renderer.setSize(window.innerWidth,window.innerHeight);
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+const scene=new THREE.Scene();
+scene.fog=new THREE.FogExp2(0x000000,.08);
+const camera=new THREE.PerspectiveCamera(72,window.innerWidth/window.innerHeight,.1,60);
+camera.position.set(0,1.6,4);
+window.addEventListener('resize',()=>{renderer.setSize(window.innerWidth,window.innerHeight);camera.aspect=window.innerWidth/window.innerHeight;camera.updateProjectionMatrix();});
+
+// ══ TEXTURE FACTORY ══
+function mkTex(fn,rpt=4){const cv=document.createElement('canvas');cv.width=512;cv.height=512;fn(cv.getContext('2d'),512,512);const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rpt,rpt);return t;}
+const TEX={
+  dungeon:()=>mkTex((c,w,h)=>{c.fillStyle='#1c1814';c.fillRect(0,0,w,h);c.strokeStyle='#100e0c';c.lineWidth=2;for(let y=0;y<h;y+=42){const o=(Math.floor(y/42)%2)*28;for(let x=-28;x<w+28;x+=56){c.strokeRect(x+o+Math.random()*3,y+Math.random()*3,54,40);}}for(let i=0;i<9000;i++){const v=Math.random()*22;c.fillStyle=`rgba(${v},${v},${v},.22)`;c.fillRect(Math.random()*w,Math.random()*h,1,1);}c.strokeStyle='rgba(0,0,0,.38)';c.lineWidth=1;for(let i=0;i<12;i++){c.beginPath();c.moveTo(Math.random()*w,Math.random()*h);c.lineTo(Math.random()*w,Math.random()*h);c.stroke();}}),
+  hospital:()=>mkTex((c,w,h)=>{c.fillStyle='#b2aea6';c.fillRect(0,0,w,h);c.strokeStyle='#929088';c.lineWidth=1;for(let y=0;y<h;y+=38)for(let x=0;x<w;x+=38)c.strokeRect(x,y,38,38);for(let i=0;i<5;i++){const g=c.createRadialGradient(Math.random()*w,Math.random()*h,0,Math.random()*w,Math.random()*h,45+Math.random()*55);g.addColorStop(0,'rgba(85,0,0,.1)');g.addColorStop(1,'transparent');c.fillStyle=g;c.fillRect(0,0,w,h);}},3),
+  wood:()=>mkTex((c,w,h)=>{c.fillStyle='#1c110a';c.fillRect(0,0,w,h);for(let i=0;i<24;i++){c.strokeStyle=`rgba(${43+i*2},${23+i},7,.44)`;c.lineWidth=7+Math.random()*5;c.beginPath();c.moveTo(0,i*22);c.lineTo(w,i*22+Math.random()*12-6);c.stroke();}for(let i=0;i<3500;i++){c.fillStyle='rgba(0,0,0,.038)';c.fillRect(Math.random()*w,Math.random()*h,1,1);}})
+};
+
+// ══ SCENE OBJECTS ══
+let scObj=[],scLt=[],flickList=[],entities=[];
+function clrScene(){scObj.forEach(o=>scene.remove(o));scLt.forEach(l=>scene.remove(l));scObj=[];scLt=[];flickList=[];entities=[];}
+function ao(o){scene.add(o);scObj.push(o);return o;}
+function al(l){scene.add(l);scLt.push(l);return l;}
+function plane(w,d,mat,x,y,z,rx=0,ry=0){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),mat);m.position.set(x,y,z);m.rotation.x=rx;m.rotation.y=ry;m.receiveShadow=true;return ao(m);}
+function box(w,h,d,mat,x,y,z,rx=0,ry=0){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.rotation.x=rx;m.rotation.y=ry;m.castShadow=m.receiveShadow=true;return ao(m);}
+
+// ══ CREATURE BUILDER ══
+function makeCreature(type){
+  const g=new THREE.Group();
+  if(type==='shadow'){
+    // shadowy humanoid silhouette
+    const mat=new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.85,side:THREE.DoubleSide,depthWrite:false});
+    // torso
+    const torso=new THREE.Mesh(new THREE.BoxGeometry(.4,.7,.15),mat);torso.position.y=1.1;g.add(torso);
+    // head
+    const head=new THREE.Mesh(new THREE.SphereGeometry(.18,8,6),mat);head.position.y=1.65;g.add(head);
+    // arms
+    const armL=new THREE.Mesh(new THREE.BoxGeometry(.12,.6,.12),mat);armL.position.set(-.28,.95,0);armL.rotation.z=.2;g.add(armL);
+    const armR=new THREE.Mesh(new THREE.BoxGeometry(.12,.6,.12),mat);armR.position.set(.28,.95,0);armR.rotation.z=-.2;g.add(armR);
+    // legs
+    const legL=new THREE.Mesh(new THREE.BoxGeometry(.15,.65,.14),mat);legL.position.set(-.12,.38,0);g.add(legL);
+    const legR=new THREE.Mesh(new THREE.BoxGeometry(.15,.65,.14),mat);legR.position.set(.12,.38,0);g.add(legR);
+    // glowing red eyes
+    const eyeMat=new THREE.MeshBasicMaterial({color:0xff0000,transparent:true,opacity:.9});
+    const eyeL=new THREE.Mesh(new THREE.SphereGeometry(.03,6,4),eyeMat);eyeL.position.set(-.07,1.67,.15);g.add(eyeL);
+    const eyeR=new THREE.Mesh(new THREE.SphereGeometry(.03,6,4),eyeMat);eyeR.position.set(.07,1.67,.15);g.add(eyeR);
+    // red eye glow
+    const eyeGlow=al(new THREE.PointLight(0xff0000,.4,1.5));eyeGlow.position.set(0,1.67,.18);g.add(eyeGlow);
+    g.userData={type:'shadow',eyeGlow,t:0,speed:.008,bobAmp:.06,swayAmp:.015};
+  } else if(type==='crawler'){
+    const mat=new THREE.MeshLambertMaterial({color:0x1a0a0a});
+    // body low to ground
+    const body=new THREE.Mesh(new THREE.BoxGeometry(.55,.22,.35),mat);body.position.y=.11;g.add(body);
+    const hd=new THREE.Mesh(new THREE.SphereGeometry(.14,8,6),new THREE.MeshLambertMaterial({color:0x0e0505}));hd.position.set(.25,.18,0);g.add(hd);
+    // limbs
+    [-1,1].forEach((s,i)=>{
+      const arm=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,.4,5),mat);
+      arm.rotation.z=s*.5;arm.position.set(s*.35,.08,i*.1-.05);g.add(arm);
+    });
+    const eyeMat=new THREE.MeshBasicMaterial({color:0xff2200});
+    const e1=new THREE.Mesh(new THREE.SphereGeometry(.025,4,3),eyeMat);e1.position.set(.34,.22,.07);g.add(e1);
+    const e2=new THREE.Mesh(new THREE.SphereGeometry(.025,4,3),eyeMat);e2.position.set(.34,.22,-.07);g.add(e2);
+    const eg=al(new THREE.PointLight(0xff1100,.3,1.2));eg.position.set(.34,.22,0);g.add(eg);
+    g.userData={type:'crawler',t:0,speed:.012,legPhase:0};
+  } else if(type==='ghost'){
+    const mat=new THREE.MeshBasicMaterial({color:0xeeeeff,transparent:true,opacity:.18,side:THREE.DoubleSide,depthWrite:false,wireframe:false});
+    const body=new THREE.Mesh(new THREE.ConeGeometry(.2,.9,8),mat);body.position.y=.45;g.add(body);
+    const head=new THREE.Mesh(new THREE.SphereGeometry(.16,8,6),new THREE.MeshBasicMaterial({color:0xddddf0,transparent:true,opacity:.22,side:THREE.DoubleSide,depthWrite:false}));
+    head.position.y=1.0;g.add(head);
+    const eyeMat=new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.8});
+    const ey1=new THREE.Mesh(new THREE.SphereGeometry(.04,5,3),eyeMat);ey1.position.set(-.06,1.02,.14);g.add(ey1);
+    const ey2=new THREE.Mesh(new THREE.SphereGeometry(.04,5,3),eyeMat);ey2.position.set(.06,1.02,.14);g.add(ey2);
+    const eg=al(new THREE.PointLight(0x8888ff,.25,2.5));eg.position.set(0,1,0);g.add(eg);
+    g.userData={type:'ghost',t:0,floatAmp:.18,speed:.006,eg};
+  }
+  ao(g);return g;
+}
+
+// ══ PARTICLE SYSTEM ══
+function makeParticles(count,col,sz,spread,height,vel){
+  const geo=new THREE.BufferGeometry();
+  const pos=new Float32Array(count*3);
+  const vel2=new Float32Array(count*3);
+  for(let i=0;i<count;i++){
+    pos[i*3]=(Math.random()-.5)*spread;
+    pos[i*3+1]=Math.random()*height;
+    pos[i*3+2]=(Math.random()-.5)*spread;
+    vel2[i*3]=(Math.random()-.5)*vel;
+    vel2[i*3+1]=Math.random()*vel*.5+vel*.2;
+    vel2[i*3+2]=(Math.random()-.5)*vel;
+  }
+  geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  geo.setAttribute('velocity',new THREE.BufferAttribute(vel2,3));
+  const mat=new THREE.PointsMaterial({color:col,size:sz,transparent:true,opacity:.55,depthWrite:false,sizeAttenuation:true});
+  const pts=new THREE.Points(geo,mat);
+  ao(pts);
+  return {pts,pos,vel2,spread,height};
+}
+function updateParticles(p,dt){
+  const {pos,vel2,spread,height}=p;
+  const n=pos.length/3;
+  for(let i=0;i<n;i++){
+    pos[i*3]+=vel2[i*3]*dt*60;
+    pos[i*3+1]+=vel2[i*3+1]*dt*60;
+    pos[i*3+2]+=vel2[i*3+2]*dt*60;
+    if(pos[i*3+1]>height){pos[i*3]=(Math.random()-.5)*spread;pos[i*3+1]=0;pos[i*3+2]=(Math.random()-.5)*spread;}
+  }
+  p.pts.geometry.attributes.position.needsUpdate=true;
+}
+
+// ══ WALL TEXT ══
+function wallText(x,y,z,ry,text,col='#990000',scale=1){
+  const cv=document.createElement('canvas');cv.width=256;cv.height=320;
+  const ctx=cv.getContext('2d');
+  ctx.fillStyle=col;ctx.font=`bold ${28*scale}px Courier New`;ctx.textAlign='center';
+  text.split('\n').forEach((l,i)=>{ctx.globalAlpha=.22+Math.random()*.15;ctx.fillText(l,130,52+i*40+2);ctx.globalAlpha=1;ctx.fillText(l,128,50+i*40);});
+  ctx.strokeStyle=col;ctx.lineWidth=1.5;
+  for(let i=0;i<4;i++){ctx.globalAlpha=.28+Math.random()*.2;ctx.beginPath();const sx=50+Math.random()*156;ctx.moveTo(sx,0);ctx.lineTo(sx+Math.random()*18-9,18+Math.random()*14);ctx.stroke();}
+  ctx.globalAlpha=1;
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(1.05,1.3),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv),transparent:true,depthWrite:false,side:THREE.DoubleSide}));
+  m.position.set(x,y,z);m.rotation.y=ry;ao(m);return m;
+}
+function tallies(x,y,z,ry){
+  const cv=document.createElement('canvas');cv.width=256;cv.height=256;
+  const ctx=cv.getContext('2d');
+  ctx.strokeStyle='#5a2810';ctx.lineWidth=3;
+  for(let i=0;i<42;i++){const cx=18+(i%7)*34,cy=18+Math.floor(i/7)*48;if(i%5===4){ctx.beginPath();ctx.moveTo(cx-26,cy+16);ctx.lineTo(cx+8,cy-16);ctx.stroke();}else{ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.random()*5-2,cy+34);ctx.stroke();}}
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(1.5,1.5),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv),transparent:true,depthWrite:false,side:THREE.DoubleSide}));
+  m.position.set(x,y,z);m.rotation.y=ry;ao(m);
+}
+function bloodSmear(x,y,z,ry){
+  const cv=document.createElement('canvas');cv.width=256;cv.height=128;
+  const ctx=cv.getContext('2d');
+  ctx.strokeStyle='#7a0000';ctx.lineWidth=12;ctx.lineCap='round';
+  for(let i=0;i<6;i++){ctx.globalAlpha=.2+Math.random()*.3;ctx.beginPath();ctx.moveTo(30+Math.random()*50,20+Math.random()*80);ctx.bezierCurveTo(100+Math.random()*60,20,80+Math.random()*80,60+Math.random()*40,200+Math.random()*40,30+Math.random()*80);ctx.stroke();}
+  ctx.globalAlpha=1;
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(1.4,.7),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv),transparent:true,depthWrite:false,side:THREE.DoubleSide}));
+  m.position.set(x,y,z);m.rotation.y=ry;ao(m);
+}
+
+// ══ DOOR PROP ══
+function door(x,y,z,ry){
+  const fg=new THREE.Group();
+  const fm=new THREE.MeshLambertMaterial({color:0x1e1208});
+  const pm=new THREE.MeshLambertMaterial({color:0x120c06});
+  const dMesh=new THREE.Mesh(new THREE.BoxGeometry(1.35,2.55,.11),fm);dMesh.position.y=1.27;fg.add(dMesh);
+  const pMesh=new THREE.Mesh(new THREE.BoxGeometry(1.15,2.35,.08),pm);pMesh.position.y=1.27;pMesh.position.z=.02;fg.add(pMesh);
+  // door panels detail
+  [.55,-.55].forEach(py=>{const pan=new THREE.Mesh(new THREE.BoxGeometry(.9,.9,.04),pm);pan.position.set(0,1.27+py,.06);fg.add(pan);});
+  const hm=new THREE.MeshLambertMaterial({color:0x4a3820});
+  const handle=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,.18,6),hm);handle.rotation.z=Math.PI/2;handle.position.set(.48,1.25,.09);fg.add(handle);
+  fg.position.set(x,y,z);fg.rotation.y=ry;ao(fg);return fg;
+}
+
+// ══ TORCH PROP ══
+function torch(x,y,z,col=0xff6020){
+  const g=new THREE.Group();
+  box(.07,.4,.07,new THREE.MeshLambertMaterial({color:0x2e1808,emissive:0x0c0400}),0,0,0);
+  const flame=new THREE.Mesh(new THREE.ConeGeometry(.06,.18,6),new THREE.MeshBasicMaterial({color:0xff8820}));
+  flame.position.y=.28;g.add(flame);
+  g.position.set(x,y,z);
+  const lt=al(new THREE.PointLight(col,2.2,14));lt.position.set(x,y+.3,z);lt.castShadow=true;
+  flickList.push({lt,base:2.2,spd:.05+Math.random()*.04,phase:Math.random()*6.28,fire:true});
+  ao(g);return g;
+}
+
+// ══ SCENE BUILDERS ══
+function buildCell(){
+  clrScene();scene.fog=new THREE.FogExp2(0x000000,.09);
+  const wm=new THREE.MeshLambertMaterial({map:TEX.dungeon()});
+  const fm=new THREE.MeshLambertMaterial({map:TEX.dungeon()});
+  const cm=new THREE.MeshLambertMaterial({color:0x0e0c0a});
+  plane(10,9,fm,0,0,0,-Math.PI/2);plane(10,9,cm,0,3.6,0,Math.PI/2);
+  plane(10,3.6,wm,0,1.8,-5);plane(10,3.6,wm,0,1.8,5,Math.PI);
+  plane(9,3.6,wm,-5,1.8,0,0,Math.PI/2);plane(9,3.6,wm,5,1.8,0,0,-Math.PI/2);
+  // iron bars north wall
+  const bm=new THREE.MeshLambertMaterial({color:0x181410});
+  for(let bx=-4.2;bx<=4.2;bx+=1.2)box(.09,3.4,.09,bm,bx,1.7,-4.95);
+  box(10,.12,.12,bm,0,3.3,-4.95);box(10,.12,.12,bm,0,.14,-4.95);
+  // props: straw on floor
+  box(1.2,.06,.6,new THREE.MeshLambertMaterial({color:0x3a2c10}),2.5,.03,3);
+  box(.8,.05,.5,new THREE.MeshLambertMaterial({color:0x2e2208}),-3,.025,3.5);
+  // bucket
+  box(.22,.28,.22,new THREE.MeshLambertMaterial({color:0x2a1e10}),-1.5,.14,2.2);
+  // chain + shackle on wall
+  const chm=new THREE.MeshLambertMaterial({color:0x252018});
+  box(.07,1.0,.07,chm,-2.5,2.5,-4.92);box(.07,1.0,.07,chm,1.8,2.2,-4.92);
+  box(.35,.12,.08,chm,-2.5,1.95,-4.92);box(.35,.12,.08,chm,1.8,1.65,-4.92);
+  // tally marks + blood
+  tallies(-4.92,1.8,-1.5,Math.PI/2);bloodSmear(-4.92,1.0,1,Math.PI/2);
+  // old torch
+  torch(-4.2,2.5,-4.5);torch(4.2,2.5,-4.5,0xff4400);
+  al(new THREE.AmbientLight(0x1c1510,.85));
+  // ENTITY: shadow figure stands at bars watching
+  const shadow=makeCreature('shadow');shadow.position.set(0,0,-4.2);
+  shadow.userData.patrol=[{x:0,z:-4.2},{x:-2,z:-4.2},{x:2,z:-4.2}];shadow.userData.pi=0;
+  entities.push(shadow);
+  // dust particles
+  const dust=makeParticles(80,0x8a7a6a,.018,8,3.5,.004);
+  camera.position.set(0,1.6,4);camera.rotation.set(0,0,0);
+}
+
+function buildCorridor(){
+  clrScene();scene.fog=new THREE.FogExp2(0x050202,.08);
+  const wm=new THREE.MeshLambertMaterial({map:TEX.dungeon()});
+  const fm=new THREE.MeshLambertMaterial({map:TEX.dungeon()});
+  plane(4,18,fm,0,0,-4,-Math.PI/2);plane(4,18,new THREE.MeshLambertMaterial({color:0x0c0a08}),0,3.4,-4,Math.PI/2);
+  plane(4,3.4,wm,0,1.7,-13);plane(18,3.4,wm,-2,1.7,-4,0,Math.PI/2);plane(18,3.4,wm,2,1.7,-4,0,-Math.PI/2);
+  torch(-1.85,2.3,-2);torch(1.85,2.3,-7,0xff5500);torch(-1.85,2.3,-11,0xff4400);
+  al(new THREE.AmbientLight(0x1a1410,.8));
+  // skull on floor
+  const skm=new THREE.MeshLambertMaterial({color:0xc2baa8});
+  const sk=new THREE.Mesh(new THREE.SphereGeometry(.12,8,6),skm);sk.position.set(.55,.12,-6.5);ao(sk);
+  const jaw=new THREE.Mesh(new THREE.BoxGeometry(.14,.06,.1),skm);jaw.position.set(.55,.05,-6.3);ao(jaw);
+  // photographs on wall
+  [-3,-6,-9].forEach((z,i)=>{
+    const cv=document.createElement('canvas');cv.width=128;cv.height=160;const ctx=cv.getContext('2d');
+    ctx.fillStyle='#1a1614';ctx.fillRect(0,0,128,160);
+    ctx.fillStyle='rgba(150,0,0,.3)';ctx.fillRect(10,10,108,140);
+    ctx.fillStyle='#cc1010';ctx.font='14px Courier New';ctx.textAlign='center';
+    ctx.fillText('YOU',64,80);ctx.fillText(`DAY ${i*7+1}`,64,100);
+    const pm=new THREE.Mesh(new THREE.PlaneGeometry(.55,.7),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv),side:THREE.DoubleSide}));
+    pm.position.set(1.88,1.8,z);pm.rotation.y=-Math.PI/2;ao(pm);
+  });
+  tallies(-1.95,1.6,-9,Math.PI/2);bloodSmear(1.95,1.0,-5,-Math.PI/2);
+  wallText(-1.95,2.0,-6,Math.PI/2,"I SAW\nIT AGAIN",'#880000');
+  // ENTITY: crawler moves toward camera slowly
+  const cr=makeCreature('crawler');cr.position.set(0,.05,-11);
+  cr.userData.targetZ=3;cr.userData.patrol=null;
+  entities.push(cr);
+  const dust=makeParticles(50,0x6a5a4a,.015,4,3.3,.003);
+  camera.position.set(0,1.6,2);camera.rotation.set(0,0,0);
+}
+
+function buildChamber(){
+  clrScene();scene.fog=new THREE.FogExp2(0x060002,.07);
+  const wm=new THREE.MeshLambertMaterial({map:TEX.dungeon()});
+  const fm=new THREE.MeshLambertMaterial({map:TEX.dungeon()});
+  plane(12,12,fm,0,0,0,-Math.PI/2);plane(12,12,new THREE.MeshLambertMaterial({color:0x0a0608}),0,5,0,Math.PI/2);
+  plane(12,5,wm,0,2.5,-6);plane(12,5,wm,0,2.5,6,Math.PI);plane(12,5,wm,-6,2.5,0,0,Math.PI/2);plane(12,5,wm,6,2.5,0,0,-Math.PI/2);
+  // altar
+  const am=new THREE.MeshLambertMaterial({color:0x1a1410,map:TEX.dungeon()});
+  box(3,.65,2,am,0,.32,0);box(3.4,.1,2.4,am,0,.7,0);
+  // candles
+  const candleM=new THREE.MeshLambertMaterial({color:0xd8d0b0,emissive:0x100c04});
+  [-1.1,0,1.1].forEach(cx=>{
+    box(.08,.35,.08,candleM,cx,.88,0);
+    // flame
+    const fl=new THREE.Mesh(new THREE.ConeGeometry(.055,.15,5),new THREE.MeshBasicMaterial({color:0xff9930,transparent:true,opacity:.9}));
+    fl.position.set(cx,1.1,0);ao(fl);
+    const cl=al(new THREE.PointLight(0xff6010,1.0,5));cl.position.set(cx,1.2,0);
+    flickList.push({lt:cl,base:1.0,spd:.1+Math.random()*.08,phase:Math.random()*6,fire:true});
+  });
+  // candle pool light
+  const mainPt=al(new THREE.PointLight(0xcc1010,1.8,18));mainPt.position.set(0,3,0);
+  flickList.push({lt:mainPt,base:1.8,spd:.06,phase:0,fire:true});
+  al(new THREE.AmbientLight(0x1a0806,.65));
+  // symbols carved on all walls
+  [{x:-5.9,z:0,ry:Math.PI/2},{x:5.9,z:0,ry:-Math.PI/2},{x:0,z:-5.9,ry:0}].forEach(w=>{
+    wallText(w.x,2.2,w.z,w.ry,"✦\nYOU\nCANNOT\nLEAVE\n✦",'#8b0000');
+  });
+  bloodSmear(-5.9,0.6,0,Math.PI/2);
+  // ritual circle on floor
+  const rc=document.createElement('canvas');rc.width=256;rc.height=256;
+  const rctx=rc.getContext('2d');rctx.strokeStyle='rgba(150,0,0,.5)';rctx.lineWidth=3;
+  rctx.beginPath();rctx.arc(128,128,110,0,Math.PI*2);rctx.stroke();
+  rctx.beginPath();rctx.arc(128,128,80,0,Math.PI*2);rctx.stroke();
+  for(let i=0;i<6;i++){const a=i/6*Math.PI*2;rctx.beginPath();rctx.moveTo(128,128);rctx.lineTo(128+Math.cos(a)*110,128+Math.sin(a)*110);rctx.stroke();}
+  const circMesh=new THREE.Mesh(new THREE.PlaneGeometry(5,5),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(rc),transparent:true,depthWrite:false}));
+  circMesh.rotation.x=-Math.PI/2;circMesh.position.y=.01;ao(circMesh);
+  // ENTITY: ghost orbits altar
+  const ghost=makeCreature('ghost');ghost.position.set(3,0,0);ghost.userData.orbitR=3;ghost.userData.orbitY=1.2;ghost.userData.orbitSpeed=.008;
+  entities.push(ghost);
+  // 2nd shadow lurks in corner
+  const sh2=makeCreature('shadow');sh2.position.set(-5,0,-5);sh2.userData.patrol=null;sh2.userData.watching=true;
+  entities.push(sh2);
+  const embers=makeParticles(40,0xff4400,.025,6,4.5,.006);
+  camera.position.set(0,1.6,4.5);camera.rotation.set(0,0,0);
+}
+
+function buildHospitalLobby(){
+  clrScene();scene.fog=new THREE.FogExp2(0x0a0a08,.07);
+  const wm=new THREE.MeshLambertMaterial({map:TEX.hospital()});
+  const fm=new THREE.MeshLambertMaterial({map:TEX.hospital()});
+  const cm=new THREE.MeshLambertMaterial({color:0xc4c0b8});
+  plane(10,12,fm,0,0,0,-Math.PI/2);plane(10,12,cm,0,3.2,0,Math.PI/2);
+  plane(10,3.2,wm,0,1.6,-6);plane(10,3.2,wm,0,1.6,6,Math.PI);
+  plane(12,3.2,wm,-5,1.6,0,0,Math.PI/2);plane(12,3.2,wm,5,1.6,0,0,-Math.PI/2);
+  // reception desk
+  const dm=new THREE.MeshLambertMaterial({color:0x686058});
+  box(4,.82,.82,dm,0,.41,-3);box(4.2,.055,1.05,dm,0,.84,-3);
+  // visitor log book on desk
+  box(.45,.04,.32,new THREE.MeshLambertMaterial({color:0x1a1208}),.8,.862,-2.6);
+  // fluorescent lights
+  const flm=new THREE.MeshLambertMaterial({color:0xcacab8,emissive:0x383828});
+  box(3,.07,.28,flm,0,3.1,-1);box(3,.07,.28,flm,0,3.1,-4);
+  const fl1=al(new THREE.PointLight(0xceceb8,1.85,16));fl1.position.set(0,3.05,-1);
+  const fl2=al(new THREE.PointLight(0xceceb8,1.6,14));fl2.position.set(0,3.05,-4);
+  flickList.push({lt:fl1,base:1.85,spd:.09,phase:0,hospital:true});
+  flickList.push({lt:fl2,base:1.6,spd:.13,phase:1.4,hospital:true});
+  al(new THREE.AmbientLight(0x282824,.9));
+  // wheelchair — animated rocking
+  const wcm=new THREE.MeshLambertMaterial({color:0x484038});
+  const wc=new THREE.Group();
+  box(.72,.9,.52,wcm,0,.45,0);box(.06,.5,.06,wcm,-.32,.25,-.22);box(.06,.5,.06,wcm,.32,.25,-.22);
+  wc.position.set(-3.5,.0,2);wc.userData={type:'rocking',t:0,amp:.04};ao(wc);entities.push(wc);
+  // stretcher with bloody sheet
+  box(1.85,.14,.62,new THREE.MeshLambertMaterial({color:0x828070}),2.5,.5,-1);
+  const sheet=new THREE.Mesh(new THREE.BoxGeometry(1.7,.12,.55),new THREE.MeshLambertMaterial({color:0xa0a090}));
+  sheet.position.set(2.5,.58,-1);ao(sheet);
+  // blood pool on floor
+  const bp=new THREE.Mesh(new THREE.CircleGeometry(.42,10),new THREE.MeshBasicMaterial({color:0x3a0000}));
+  bp.rotation.x=-Math.PI/2;bp.position.set(2.5,.005,-1);ao(bp);
+  wallText(4.88,1.82,-2,- Math.PI/2,"WARD 7\nDO NOT\nENTER",'#bb0000');
+  wallText(-4.88,1.4,-4,Math.PI/2,"they are\nstill\nhere",'#661010');
+  // ENTITY: ghost drifts across lobby
+  const gh=makeCreature('ghost');gh.position.set(-4,0,0);gh.userData.driftDir=1;gh.userData.driftRange=8;
+  entities.push(gh);
+  const dust=makeParticles(60,0x8a8878,.016,10,3,.003);
+  camera.position.set(0,1.6,4.5);camera.rotation.set(0,0,0);
+}
+
+function buildWard(){
+  clrScene();scene.fog=new THREE.FogExp2(0x080808,.065);
+  const wm=new THREE.MeshLambertMaterial({map:TEX.hospital()});
+  const fm=new THREE.MeshLambertMaterial({map:TEX.hospital()});
+  plane(6,18,fm,0,0,-3,-Math.PI/2);plane(6,18,new THREE.MeshLambertMaterial({color:0xb2aea6}),0,3.1,-3,Math.PI/2);
+  plane(6,3.1,wm,0,1.55,-12);plane(6,3.1,wm,0,1.55,6,Math.PI);plane(18,3.1,wm,-3,1.55,-3,0,Math.PI/2);plane(18,3.1,wm,3,1.55,-3,0,-Math.PI/2);
+  // 6 beds
+  const bm=new THREE.MeshLambertMaterial({color:0x706860});
+  const sm=new THREE.MeshLambertMaterial({color:0xb8b4ac});
+  [-8,-4.5,-1].forEach(z=>{
+    box(2,.52,.84,bm,-2.2,.26,z);box(1.8,.1,.7,sm,-2.2,.54,z);
+    // pillow
+    box(.44,.1,.6,new THREE.MeshLambertMaterial({color:0xd0ccc4}),-2.2,.62,z+.3);
+    // body-shaped lump under sheet
+    const lump=new THREE.Mesh(new THREE.CylinderGeometry(.15,.15,.9,6),sm);lump.rotation.z=Math.PI/2;lump.position.set(-2.2,.58,z-.1);ao(lump);
+    // IV drip stand
+    box(.04,.95,.04,new THREE.MeshLambertMaterial({color:0x484440}),-1.45,.47,z-.4);
+    box(.22,.02,.22,new THREE.MeshLambertMaterial({color:0x484440}),-1.45,.95,z-.4);
+  });
+  // flickering overhead strip
+  const lm=new THREE.MeshLambertMaterial({color:0xd0d0b8,emissive:0x2c2c1c});
+  box(5.5,.055,.18,lm,0,3.05,-3);
+  const fl=al(new THREE.PointLight(0xc4c4a4,1.7,18));fl.position.set(0,3,-3);
+  flickList.push({lt:fl,base:1.7,spd:.16,phase:0,hospital:true});
+  al(new THREE.AmbientLight(0x252520,.85));
+  // heart monitor on bed 2
+  box(.28,.22,.18,new THREE.MeshLambertMaterial({color:0x303830,emissive:0x001200}),-1.45,.72,-4.5);
+  // blood on floor
+  const bfl=new THREE.Mesh(new THREE.CircleGeometry(.35,8),new THREE.MeshBasicMaterial({color:0x2e0000}));
+  bfl.rotation.x=-Math.PI/2;bfl.position.set(-2.2,.005,-7.5);ao(bfl);
+  wallText(-2.92,1.62,-7.5,Math.PI/2,"PATIENT\n#7\nDECEASED",'#990000');
+  wallText(2.92,1.2,-5,-Math.PI/2,"don't\nlook\nunder\nthe bed",'#660000');
+  // ENTITY: shadow stands at far end of ward staring
+  const sh=makeCreature('shadow');sh.position.set(0,0,-11.5);sh.rotation.y=Math.PI;sh.userData.watching=true;
+  entities.push(sh);
+  // ENTITY: crawler under a bed
+  const cr=makeCreature('crawler');cr.position.set(-2.2,.05,-8);cr.userData.hiding=true;
+  entities.push(cr);
+  const dust=makeParticles(45,0x7a7870,.014,6,3,.0025);
+  camera.position.set(0,1.6,4);camera.rotation.set(0,0,0);
+}
+
+function buildOperating(){
+  clrScene();scene.fog=new THREE.FogExp2(0x080808,.065);
+  const wm=new THREE.MeshLambertMaterial({map:TEX.hospital()});
+  const fm=new THREE.MeshLambertMaterial({map:TEX.hospital()});
+  plane(10,10,fm,0,0,0,-Math.PI/2);plane(10,10,new THREE.MeshLambertMaterial({color:0xb8b4ac}),0,3.5,0,Math.PI/2);
+  plane(10,3.5,wm,0,1.75,-5);plane(10,3.5,wm,0,1.75,5,Math.PI);plane(10,3.5,wm,-5,1.75,0,0,Math.PI/2);plane(10,3.5,wm,5,1.75,0,0,-Math.PI/2);
+  // operating table
+  const tm=new THREE.MeshLambertMaterial({color:0x585e54});
+  box(2,.62,1,tm,0,.31,0);box(2.2,.08,1.2,tm,0,.67,0);
+  // body lump
+  const sheetM=new THREE.MeshLambertMaterial({color:0x909888});
+  box(1.7,.12,.85,sheetM,0,.74,0);
+  const bodylump=new THREE.Mesh(new THREE.CylinderGeometry(.2,.18,1.5,7),sheetM);bodylump.rotation.z=Math.PI/2;bodylump.position.set(0,.8,0);ao(bodylump);
+  // surgical lamp overhead
+  box(.85,.82,.85,new THREE.MeshLambertMaterial({color:0x888880}),0,3.05,0);
+  const lamp=al(new THREE.SpotLight(0xfff0d8,3.8,12,Math.PI/4,.3));lamp.position.set(0,3,0);lamp.target.position.set(0,0,0);ao(lamp.target);al(lamp);
+  flickList.push({lt:lamp,base:3.8,spd:.1,phase:0,hospital:true,spot:true});
+  al(new THREE.AmbientLight(0x222220,.8));
+  // instrument tray
+  const trm=new THREE.MeshLambertMaterial({color:0x888880});
+  box(.85,.045,.42,trm,2.5,.64,0);
+  [-.3,-.1,.1,.3].forEach(ix=>box(.055,.01,.38,new THREE.MeshLambertMaterial({color:0xc0bcb4}),2.5+ix,.66,0));
+  // blood on floor + wall
+  const bfl=new THREE.Mesh(new THREE.CircleGeometry(.55,10),new THREE.MeshBasicMaterial({color:0x380000}));
+  bfl.rotation.x=-Math.PI/2;bfl.position.set(-1.2,.005,1);ao(bfl);
+  bloodSmear(4.92,1.2,-1,-Math.PI/2);
+  wallText(4.92,2.0,-1,-Math.PI/2,"SPECIMEN\nCODE: 7\nDO NOT\nWAKE IT",'#aa0000');
+  wallText(-4.92,1.5,0,Math.PI/2,"IT WAS\nALWAYS\nAWAKE",'#660000');
+  // ENTITY: shadow stands opposite side of table watching you
+  const sh=makeCreature('shadow');sh.position.set(-1.8,0,.8);sh.userData.watching=true;sh.userData.stareTarget=new THREE.Vector3(0,1.6,3);
+  entities.push(sh);
+  // embers/dust
+  const dust=makeParticles(35,0x888880,.013,9,3.4,.002);
+  camera.position.set(0,1.6,4);camera.rotation.set(0,0,0);
+}
+
+function buildHauntedHall(){
+  clrScene();scene.fog=new THREE.FogExp2(0x040408,.075);
+  const wm=new THREE.MeshLambertMaterial({map:TEX.dungeon()});
+  const fm=new THREE.MeshLambertMaterial({map:TEX.wood()});
+  plane(8,10,fm,0,0,0,-Math.PI/2);plane(8,10,new THREE.MeshLambertMaterial({color:0x0a0806}),0,3.2,0,Math.PI/2);
+  plane(8,3.2,wm,0,1.6,-5);plane(8,3.2,wm,0,1.6,5,Math.PI);plane(10,3.2,wm,-4,1.6,0,0,Math.PI/2);plane(10,3.2,wm,4,1.6,0,0,-Math.PI/2);
+  // portrait frames
+  const frm=new THREE.MeshLambertMaterial({color:0x281a08});
+  box(1.22,1.62,.085,frm,-2.5,2,-4.92);box(1.22,1.62,.085,frm,2.5,1.82,-4.92);
+  // portrait faces — one with red eyes
+  const makePortrait=(hasEyes)=>{
+    const cv=document.createElement('canvas');cv.width=128;cv.height=160;const ctx=cv.getContext('2d');
+    ctx.fillStyle='#0a0806';ctx.fillRect(0,0,128,160);
+    ctx.fillStyle='#181410';ctx.beginPath();ctx.ellipse(64,68,30,38,0,0,Math.PI*2);ctx.fill();
+    if(hasEyes){ctx.fillStyle='#ee0000';ctx.beginPath();ctx.ellipse(52,62,7,9,0,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.ellipse(76,62,7,9,0,0,Math.PI*2);ctx.fill();}
+    else{ctx.fillStyle='#2a2218';ctx.beginPath();ctx.ellipse(52,62,7,9,0,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.ellipse(76,62,7,9,0,0,Math.PI*2);ctx.fill();}
+    return new THREE.CanvasTexture(cv);
+  };
+  ao(new THREE.Mesh(new THREE.PlaneGeometry(1.0,1.42),new THREE.MeshBasicMaterial({map:makePortrait(false),side:THREE.DoubleSide}))).position.set(-2.5,2,-4.88);
+  const redPortrait=ao(new THREE.Mesh(new THREE.PlaneGeometry(1.0,1.42),new THREE.MeshBasicMaterial({map:makePortrait(true),side:THREE.DoubleSide})));
+  redPortrait.position.set(2.5,1.82,-4.88);redPortrait.userData={type:'portrait',t:0};entities.push(redPortrait);
+  // candelabra
+  const sm=new THREE.MeshLambertMaterial({color:0x221808,emissive:0x070400});
+  box(.06,1.1,.06,sm,3.6,.55,3.2);box(.46,.04,.04,sm,3.6,1.12,3.2);
+  [-.18,0,.18].forEach(cx=>{box(.04,.22,.04,new THREE.MeshLambertMaterial({color:0xdcd4b0,emissive:0x080600}),3.6+cx,1.23,3.2);});
+  torch(3.6,1.38,3.2,0xff7700);
+  // staircase hint
+  const staM=new THREE.MeshLambertMaterial({color:0x1c1208,map:TEX.wood()});
+  box(3.2,.18,1,staM,0,.09,-4.5);box(3.2,.18,1,staM,0,.28,-3.5);box(3.2,.18,1,staM,0,.46,-2.6);
+  al(new THREE.AmbientLight(0x181208,.55));
+  wallText(-3.88,1.62,2,Math.PI/2,"WELCOME\nHOME",'#4a2000');
+  wallText(3.88,1.0,-1,-Math.PI/2,"we've\nbeen\nwaiting",'#3a1500');
+  // ENTITY: shadow at top of stairs
+  const sh=makeCreature('shadow');sh.position.set(0,0,-4.8);sh.userData.watching=true;
+  entities.push(sh);
+  const dust=makeParticles(55,0x6a5a48,.016,8,3.1,.003);
+  camera.position.set(0,1.6,3.5);camera.rotation.set(0,0,0);
+}
+
+function buildLiving(){
+  clrScene();scene.fog=new THREE.FogExp2(0x050408,.07);
+  const wm=new THREE.MeshLambertMaterial({map:TEX.dungeon()});
+  const fm=new THREE.MeshLambertMaterial({map:TEX.wood()});
+  plane(10,12,fm,0,0,0,-Math.PI/2);plane(10,12,new THREE.MeshLambertMaterial({color:0x080608}),0,3.2,0,Math.PI/2);
+  plane(10,3.2,wm,0,1.6,-6);plane(10,3.2,wm,0,1.6,6,Math.PI);plane(12,3.2,wm,-5,1.6,0,0,Math.PI/2);plane(12,3.2,wm,5,1.6,0,0,-Math.PI/2);
+  // sofa
+  const sfm=new THREE.MeshLambertMaterial({color:0x1c1410});
+  box(3.5,.5,1.2,sfm,0,.25,2.5);box(3.5,.58,.2,sfm,0,.8,3.1);box(.2,.58,1.2,sfm,-1.75,.8,2.5);box(.2,.58,1.2,sfm,1.75,.8,2.5);
+  // coffee table
+  box(1.4,.06,.7,new THREE.MeshLambertMaterial({color:0x1a1008,map:TEX.wood()}),0,.42,1.2);
+  box(.06,.4,.06,new THREE.MeshLambertMaterial({color:0x180e06}),-.62,.22,1.2);box(.06,.4,.06,new THREE.MeshLambertMaterial({color:0x180e06}),.62,.22,1.2);
+  // candle on table
+  box(.06,.22,.06,new THREE.MeshLambertMaterial({color:0xd0c8a0,emissive:0x080602}),.3,.54,1.2);
+  const cl=al(new THREE.PointLight(0xff8820,.9,4));cl.position.set(.3,.7,1.2);flickList.push({lt:cl,base:.9,spd:.1,phase:0,fire:true});
+  // fireplace
+  const firem=new THREE.MeshLambertMaterial({color:0x181008});
+  box(2.5,2.5,.28,firem,0,1.25,-5.88);box(2.0,1.8,.32,new THREE.MeshBasicMaterial({color:0x060402}),0,1.0,-5.82);
+  // fire embers
+  const emb=makeParticles(30,0xff5500,.028,1.6,1.8,.007);emb.pts.position.set(0,.1,-5.6);
+  const fireGlow=al(new THREE.PointLight(0xff4200,2.2,16));fireGlow.position.set(0,1,-5.2);
+  flickList.push({lt:fireGlow,base:2.2,spd:.13,phase:0,fire:true});
+  al(new THREE.AmbientLight(0x181008,.62));
+  // rocking chair in corner — ANIMATED
+  const rcm=new THREE.MeshLambertMaterial({color:0x181008,map:TEX.wood()});
+  const rockGroup=new THREE.Group();rockGroup.position.set(-4.2,0,3.2);
+  box(.5,.6,.5,rcm,0,.3,0);box(.5,.58,.1,rcm,0,.9,.28);box(.5,.04,.5,rcm,0,.6,-.1);box(.45,.06,.45,new THREE.MeshLambertMaterial({color:0x1e1208}),0,.82,.05);
+  rockGroup.userData={type:'rocking',t:0,amp:.06};ao(rockGroup);entities.push(rockGroup);
+  // mirror with creature inside
+  const mirFrm=new THREE.MeshLambertMaterial({color:0x281c08});
+  box(1.62,2.02,.1,mirFrm,-4.92,2,0);
+  // mirror reflection canvas
+  const mirCV=document.createElement('canvas');mirCV.width=128;mirCV.height=160;
+  const mirCtx=mirCV.getContext('2d');
+  mirCtx.fillStyle='#0a0a0e';mirCtx.fillRect(0,0,128,160);
+  // dark figure in mirror
+  mirCtx.fillStyle='#050508';mirCtx.fillRect(0,0,128,160);
+  mirCtx.fillStyle='#1a1820';mirCtx.beginPath();mirCtx.ellipse(64,55,18,22,0,0,Math.PI*2);mirCtx.fill();
+  mirCtx.fillRect(46,76,36,55);mirCtx.fillStyle='#ff0000';mirCtx.globalAlpha=.7;mirCtx.beginPath();mirCtx.arc(56,52,4,0,Math.PI*2);mirCtx.fill();mirCtx.beginPath();mirCtx.arc(72,52,4,0,Math.PI*2);mirCtx.fill();
+  const mirMesh=ao(new THREE.Mesh(new THREE.PlaneGeometry(1.42,1.82),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(mirCV),side:THREE.DoubleSide})));
+  mirMesh.position.set(-4.88,2,.02);mirMesh.userData={type:'mirrorFlicker',t:0};entities.push(mirMesh);
+  wallText(4.88,2.0,-2,-Math.PI/2,"SHE SITS\nIN THE\nCORNER\nEVERY\nNIGHT",'#5a1000');
+  wallText(-4.88,1.0,-4,Math.PI/2,"don't\nlook at\nthe mirror",'#3a0800');
+  camera.position.set(0,1.6,4.5);camera.rotation.set(0,0,0);
+}
+
+function buildBasement(){
+  clrScene();scene.fog=new THREE.FogExp2(0x050508,.08);
+  const wm=new THREE.MeshLambertMaterial({map:TEX.dungeon()});
+  const fm=new THREE.MeshLambertMaterial({map:TEX.dungeon()});
+  plane(8,10,fm,0,0,0,-Math.PI/2);plane(8,10,new THREE.MeshLambertMaterial({color:0x05050a}),0,2.8,0,Math.PI/2);
+  plane(8,2.8,wm,0,1.4,-5);plane(8,2.8,wm,0,1.4,5,Math.PI);plane(10,2.8,wm,-4,1.4,0,0,Math.PI/2);plane(10,2.8,wm,4,1.4,0,0,-Math.PI/2);
+  // swinging bulb — animated
+  const bulbGroup=new THREE.Group();bulbGroup.position.set(0,2.7,0);
+  box(.12,.12,.12,new THREE.MeshLambertMaterial({color:0xd8d060,emissive:0x706020}),0,0,0);
+  const bulbLt=al(new THREE.PointLight(0xffd860,1.75,18));bulbLt.position.set(0,-.15,0);bulbGroup.add(bulbLt);
+  flickList.push({lt:bulbLt,base:1.75,spd:.2,phase:0,intense:true});
+  ao(bulbGroup);bulbGroup.userData={type:'swinging',t:0,amp:.4,spd:.8};entities.push(bulbGroup);
+  al(new THREE.AmbientLight(0x14141a,.55));
+  // boxes + clutter
+  const bxm=new THREE.MeshLambertMaterial({color:0x1e180e,map:TEX.wood()});
+  box(1.05,.82,1.0,bxm,-2.5,.41,2.2);box(.82,.62,.72,bxm,-1.85,.31,-1.2);box(1.22,.95,1.15,bxm,3,.47,2.8);
+  box(.6,.5,.58,bxm,2.5,.25,-2);
+  // open box with stuff spilling
+  box(.8,.5,.7,bxm,-2.5,.25,-3);box(.5,.06,.4,new THREE.MeshLambertMaterial({color:0x2a1e10}),-2.5,.52,-2.7);
+  // chains from ceiling
+  const chm=new THREE.MeshLambertMaterial({color:0x252018});
+  box(.06,.85,.06,chm,-1,1.8,-2);box(.06,1.15,.06,chm,2,1.4,0.2);box(.06,.7,.06,chm,-.5,2.1,-3.5);
+  // blood pool under chains
+  [[-1,.05,-2.85],[2,.05,-.55]].forEach(([x,y,z])=>{const bp=new THREE.Mesh(new THREE.CircleGeometry(.3,8),new THREE.MeshBasicMaterial({color:0x300000}));bp.rotation.x=-Math.PI/2;bp.position.set(x,y,z);ao(bp);});
+  bloodSmear(3.92,1.0,0,-Math.PI/2);
+  wallText(3.92,1.42,0,-Math.PI/2,"YOU\nFOUND\nIT.\nNOW IT\nFOUND\nYOU.",'#8b0000');
+  wallText(-3.92,1.12,-3,Math.PI/2,"help\nme",'#4a0000');
+  tallies(-3.92,2.0,1,Math.PI/2);
+  // ENTITY: shadow standing directly at end of room, slowly approaching
+  const sh=makeCreature('shadow');sh.position.set(0,0,-4.5);sh.userData.approaching=true;sh.userData.speed=.004;
+  entities.push(sh);
+  // ENTITY: crawler behind boxes
+  const cr=makeCreature('crawler');cr.position.set(-2.5,.05,1.5);cr.userData.circling=true;cr.userData.circleR=1.5;cr.userData.circleCenter={x:-2.5,z:1.5};
+  entities.push(cr);
+  const dust=makeParticles(65,0x604848,.016,8,2.8,.003);
+  camera.position.set(0,1.6,3.5);camera.rotation.set(0,0,0);
+}
+
+// ══ CAMERA ANIMATION ══
+let camAnim=null;
+function animCam(kfs,cb){
+  let elapsed=0,ki=0;
+  camAnim={update:(dt)=>{
+    elapsed+=dt;
+    while(ki<kfs.length-1&&elapsed>kfs[ki].dur){elapsed-=kfs[ki].dur;ki++;}
+    const kf=kfs[ki],nx=kfs[Math.min(ki+1,kfs.length-1)];
+    const p=Math.min(elapsed/kf.dur,1),ep=p<.5?2*p*p:1-(2-2*p)*(2-2*p)/2;
+    camera.position.lerpVectors(new THREE.Vector3(...kf.pos),new THREE.Vector3(...nx.pos),ep);
+    const Q1=new THREE.Quaternion().setFromEuler(new THREE.Euler(...kf.rot,'YXZ'));
+    const Q2=new THREE.Quaternion().setFromEuler(new THREE.Euler(...nx.rot,'YXZ'));
+    camera.quaternion.slerpQuaternions(Q1,Q2,ep);
+    if(ki>=kfs.length-1&&p>=1){camAnim=null;if(cb)cb();}
+  }};
+}
+
+// ══ JUMPSCARE ══
+function doJump(cb){
+  sfx.scream();doFlash(.95);doShake();doDrips(10);
+  const jsc=document.getElementById('jsc');jsc.style.display='block';
+  const cv=document.createElement('canvas');cv.width=window.innerWidth;cv.height=window.innerHeight;jsc.appendChild(cv);
+  const ctx=cv.getContext('2d'),cx=cv.width/2,cy=cv.height/2,r=Math.min(cv.width,cv.height)*.38;
+  ctx.fillStyle='#000';ctx.fillRect(0,0,cv.width,cv.height);
+  ctx.fillStyle='#0e0000';ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#500000';ctx.lineWidth=5;ctx.stroke();
+  ctx.fillStyle='#ee0000';ctx.beginPath();ctx.ellipse(cx-r*.32,cy-r*.18,r*.14,r*.2,0,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.ellipse(cx+r*.32,cy-r*.18,r*.14,r*.2,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#000';ctx.beginPath();ctx.arc(cx-r*.32,cy-r*.14,r*.06,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(cx+r*.32,cy-r*.14,r*.06,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#000';ctx.beginPath();ctx.ellipse(cx,cy+r*.28,r*.38,r*.3,0,0,Math.PI);ctx.fill();
+  ctx.strokeStyle='#720000';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(cx,cy+r*.28,r*.38,r*.3,0,0,Math.PI);ctx.stroke();
+  for(let i=0;i<7;i++){ctx.fillStyle='#c0b8a4';ctx.fillRect(cx-r*.34+i*r*.11,cy+r*.05,r*.09,r*.17);}
+  ctx.strokeStyle='rgba(168,0,0,.38)';ctx.lineWidth=2;for(let i=0;i<18;i++){ctx.beginPath();ctx.moveTo(cx+(Math.random()-.5)*r*2.2,cy+(Math.random()-.5)*r*2.2);ctx.lineTo(cx+(Math.random()-.5)*r*2.2,cy+(Math.random()-.5)*r*2.2);ctx.stroke();}
+  for(let i=0;i<5500;i++){ctx.fillStyle=`rgba(${Math.random()*38},0,0,.07)`;ctx.fillRect(Math.random()*cv.width,Math.random()*cv.height,2,2);}
+  dropSanity(18);
+  setTimeout(()=>{jsc.style.display='none';jsc.innerHTML='';if(cb)cb();},720);
+}
+
+// ══ VFX ══
+function doFlash(v=.3){const f=document.getElementById('flash');f.style.transition='none';f.style.opacity=v;setTimeout(()=>{f.style.transition='opacity .48s';f.style.opacity=0;},58);}
+function doShake(){const c=renderer.domElement;c.style.animation='none';c.offsetHeight;c.style.animation='shk .34s ease';setTimeout(()=>c.style.animation='',400);}
+function doDrips(n){const l=document.getElementById('blood');for(let i=0;i<n;i++){const d=document.createElement('div');d.className='drip';const h=28+Math.random()*88,dur=1.05+Math.random()*1.35;d.style.left=(Math.random()*100)+'vw';d.style.height=h+'px';d.style.width=(1.4+Math.random()*2.4)+'px';d.style.animationDuration=dur+'s';d.style.animationDelay=(Math.random()*.28)+'s';l.appendChild(d);setTimeout(()=>d.remove(),(dur+1)*1000);}}
+function setRedVign(on){document.getElementById('redfl').style.background=on?'rgba(110,0,0,.18)':'rgba(120,0,0,0)';}
+
+// ══ SANITY ══
+let sanity=100;
+function dropSanity(n){sanity=Math.max(0,sanity-n);document.getElementById('san-fill').style.width=sanity+'%';if(sanity<30)document.getElementById('san-fill').style.background='#ff1a1a';if(sanity<=0)goEnd(false,'YOUR MIND SHATTERED','The darkness finally took you. You heard a sound. You turned. You saw it. That was the last thing you ever did.');}
+
+// ══ CAPTIONS ══
+let typeTimer=null;
+function caption(speaker,text,done){
+  document.getElementById('caption-name').textContent=speaker||'';
+  const el=document.getElementById('caption-text');el.textContent='';
+  if(typeTimer)clearInterval(typeTimer);let i=0;
+  typeTimer=setInterval(()=>{if(i<text.length){el.textContent+=text[i++];}else{clearInterval(typeTimer);if(done)setTimeout(done,550);}},21);
+}
+
+// ══ CHOICES ══
+function showC(opts){
+  const el=document.getElementById('choices');el.innerHTML='';
+  opts.forEach((o,idx)=>{
+    const b=document.createElement('button');b.className='ch';b.textContent=o.text;
+    b.style.cssText=`opacity:0;transform:translateY(8px);transition:opacity .4s ${idx*.11}s,transform .4s ${idx*.11}s,all .22s`;
+    b.onclick=()=>{sfx.step();el.innerHTML='';o.action();};
+    el.appendChild(b);setTimeout(()=>{b.style.opacity='1';b.style.transform='translateY(0)';},40);
+  });
+}
+function clrC(){document.getElementById('choices').innerHTML='';}
+
+// ══ SCENE+CAPTION HELPER ══
+function sc3d(buildFn,chName,kfs,spkr,txt,opts,jumpAfter=false){
+  document.getElementById('ch-name').textContent=chName;
+  buildFn();clrC();
+  animCam(kfs,()=>{
+    if(jumpAfter){doJump(()=>caption(spkr,txt,()=>showC(opts)));}
+    else{caption(spkr,txt,()=>showC(opts));}
+  });
+}
+
+// ══ STORY NODES ══
+function nStart(){
+  sc3d(buildCell,'Chapter I — The Cell',
+    [{pos:[0,1.6,4],rot:[0,0,0],dur:1},{pos:[0,1.6,1.5],rot:[0,.04,0],dur:4},{pos:[-1,1.5,.2],rot:[.05,.18,0],dur:4}],
+    '???','You open your eyes. Cold stone beneath you. The rope around your wrists has rotted loose. The iron bars ahead glow faintly orange. And behind them — something is standing. Watching you. It has been there the whole time.',
+    [{text:'Stay still. Watch it.',action:nListen},{text:'Crawl toward the bars.',action:nCrawl},{text:'Search the floor around you.',action:nSearch}]
+  );
+}
+function nListen(){
+  animCam([{pos:[-1,1.5,.2],rot:[.05,.18,0],dur:1},{pos:[-1,1.5,-1.5],rot:[.04,.32,0],dur:4},{pos:[-1.5,1.4,-2],rot:[.06,.42,0],dur:3}],()=>{
+    sfx.creak();setRedVign(true);
+    caption('???','It hasn\'t moved. Just stands there. Breathing. Then — it tilts its head. Slowly. All the way to the side. Like it\'s curious about you. The scraping sound to your left starts again. Metal on stone.',
+    ()=>showC([{text:'Move left toward the scraping.',action:nCorridor},{text:'Call out to the figure.',action:nCallOut},{text:'Search the floor.',action:nSearch}]));
+  });
+}
+function nCrawl(){
+  animCam([{pos:[0,1.6,4],rot:[0,0,0],dur:1},{pos:[0,1.1,.5],rot:[.12,0,0],dur:3},{pos:[0,.9,-.5],rot:[.16,.02,0],dur:3}],()=>{
+    dropSanity(10);sfx.moan();setRedVign(true);doFlash(.15);
+    caption('???','Your hand touches something warm and wet. You freeze. The figure at the bars — it\'s gone. Replaced by silence. Then you hear it. Right behind you. Breathing.',
+    ()=>showC([{text:'Don\'t move. Don\'t breathe.',action:nFreeze},{text:'Turn around.',action:nEndFace},{text:'Scream and run.',action:nEndScream}]));
+  });
+}
+function nSearch(){
+  animCam([{pos:[0,1.6,4],rot:[0,0,0],dur:1},{pos:[1,.38,3],rot:[.52,.1,0],dur:3.5},{pos:[1,.38,2.2],rot:[.52,.14,0],dur:2}],()=>{
+    sfx.step();
+    caption('???','A matchbook — two matches left. A shard of broken glass. And beneath the straw: a small iron key, still warm. Like someone just held it.',
+    ()=>showC([{text:'Strike a match.',action:nStrikeMatch},{text:'Take the key. Move to the door.',action:nCorridor},{text:'Stay dark. Listen.',action:nListen}]));
+  });
+}
+function nFreeze(){
+  animCam([{pos:[0,.9,-.5],rot:[.16,.02,0],dur:1},{pos:[0,.8,.1],rot:[.05,0,0],dur:4.5}],()=>{
+    sfx.heart();
+    caption('???','Seconds stretch into hours. The breathing behind you slows. Then — nothing. You are alone again. Under your palm: a small warm key. Under that: a human tooth.',
+    ()=>showC([{text:'Take the key. Find the door.',action:nCorridor},{text:'Wait for your eyes to adjust.',action:nCorridor}]));
+  });
+}
+function nCallOut(){
+  animCam([{pos:[-1,1.5,-1.5],rot:[.04,.32,0],dur:1},{pos:[0,1.6,-.5],rot:[0,.05,0],dur:3}],()=>{
+    dropSanity(14);doFlash(.12);sfx.whisper();
+    caption('???','Your voice echoes — too many times, from too many places. The figure is gone. From behind you: your own voice. Whispering your name. You didn\'t say your name.',
+    ()=>showC([{text:'Run forward. Don\'t look back.',action:nCorridor},{text:'Turn around.',action:nEndFace}]));
+  });
+}
+function nStrikeMatch(){
+  animCam([{pos:[1,.38,2.2],rot:[.52,.14,0],dur:1},{pos:[0,1.5,.5],rot:[0,.4,0],dur:3}],()=>{
+    doFlash(.45);dropSanity(20);sfx.scratch();doShake();doDrips(4);
+    caption('???','The match flares. Three seconds of light. The walls are covered — floor to ceiling — in tallies. Hundreds. Thousands. In the corner: something that used to be a person. Sitting up. Head tilted. The match dies.',
+    ()=>showC([{text:'Run. Get to the door.',action:nCorridor},{text:'Strike the last match.',action:nEndLastMatch}]));
+  });
+}
+function nCorridor(){
+  sfx.door();setRedVign(false);
+  sc3d(buildCorridor,'Chapter I — The Corridor',
+    [{pos:[0,1.6,2],rot:[0,0,0],dur:1},{pos:[0,1.6,-.5],rot:[0,0,0],dur:4},{pos:[0,1.6,-4],rot:[0,-.08,0],dur:4}],
+    '???','Photographs line the walls. All of you. Every single one. Taken without your knowledge — your bedroom, your school, the street you walk every day. In the background of each one, closer and closer, a figure. At the far end of the corridor: a door. The crawler on the floor sees you. It starts moving.',
+    [{text:'Run for the door.',action:nChamber},{text:'Look at the photographs.',action:nPhotos},{text:'Look behind you.',action:nEndLookBehind}],false
+  );
+}
+function nPhotos(){
+  animCam([{pos:[0,1.6,-4],rot:[0,-.08,0],dur:1},{pos:[1.7,1.62,-7],rot:[0,-Math.PI/2,0],dur:3.5},{pos:[1.7,1.62,-9],rot:[0,-Math.PI/2,0],dur:3}],()=>{
+    dropSanity(14);sfx.whisper();doFlash(.1);
+    caption('???','The last photograph. Taken from behind you. Close enough to touch. The figure is not in the background anymore. It is you. You are taking the photograph. Of yourself. The photograph is dated yesterday.',
+    ()=>showC([{text:'Run for the chamber.',action:nChamber},{text:'Turn around right now.',action:nEndLookBehind}]));
+  });
+}
+function nChamber(){
+  sfx.door();
+  sc3d(buildChamber,'Chapter I — The Chamber',
+    [{pos:[0,1.6,4.5],rot:[0,0,0],dur:1},{pos:[0,1.6,2],rot:[0,0,0],dur:3},{pos:[0,1.6,.5],rot:[0,.28,0],dur:4}],
+    '???','A ritual chamber. Candles that should not be lit — burning. An altar. A ghost drifts silently around it, not looking at you. In the corner: a shadow. It is looking at you. On the altar — an envelope. Your name. In your own handwriting.',
+    [{text:'Open the envelope.',action:nEnvelope},{text:'Take the key from under the altar.',action:nEscape1},{text:'Watch the ghost.',action:nGhost}],true
+  );
+}
+function nGhost(){
+  animCam([{pos:[0,1.6,.5],rot:[0,.28,0],dur:1},{pos:[2,1.6,-.5],rot:[0,.8,0],dur:4}],()=>{
+    dropSanity(10);sfx.moan();
+    caption('???','The ghost stops orbiting. It turns toward you. Its face — you can almost see it through the translucence. It mouths something. You can\'t hear it. You can read it. Two words. Your name.',
+    ()=>showC([{text:'Open the envelope.',action:nEnvelope},{text:'Leave. Now.',action:nEscape1}]));
+  });
+}
+function nEnvelope(){
+  animCam([{pos:[0,1.6,.5],rot:[0,0,0],dur:1},{pos:[0,1.08,.2],rot:[.42,0,0],dur:3}],()=>{
+    dropSanity(18);doFlash(.22);sfx.scratch();
+    caption('???','"You have been here before. You always find this note. This time — check under the altar." Under the altar: a key. And a photograph of you. Reading this note. Taken three seconds ago.',
+    ()=>showC([{text:'Take the key and run.',action:nEscape1},{text:'Look for the camera.',action:nEscape1}]));
+  });
+}
+function nEscape1(){
+  sfx.door();doFlash(.3);transition(()=>{
+    sc3d(buildHospitalLobby,'Chapter II — The Hospital',
+      [{pos:[0,1.6,4.5],rot:[0,0,0],dur:1},{pos:[0,1.6,2],rot:[0,0,0],dur:4},{pos:[0,1.6,.2],rot:[0,.22,0],dur:3}],
+      '???','A hospital. The fluorescent lights stutter. The wheelchair in the corner is rocking — and it stops the moment you look at it. The ghost drifts across the lobby. It doesn\'t see you. Or it pretends not to. The visitor log on the desk is open. Your name. Seven days in a row. Your handwriting.',
+      [{text:'Go to Ward 7.',action:nWard},{text:'Read the visitor log.',action:nLog},{text:'Follow the ghost.',action:nWard}]
+    );
+  });
+}
+function nLog(){
+  animCam([{pos:[0,1.6,.2],rot:[0,.22,0],dur:1},{pos:[.5,.82,-2.55],rot:[.5,.08,0],dur:3}],()=>{
+    sfx.step();dropSanity(10);
+    caption('???','Seven entries. Seven days. All your handwriting. All your name. But you have never been here before. The last entry is today. The time: now. The notes column says: "still looking for the door".',
+    ()=>showC([{text:'Go to Ward 7.',action:nWard},{text:'Run out the front entrance.',action:nWard}]));
+  });
+}
+function nWard(){
+  sfx.door();
+  sc3d(buildWard,'Chapter II — Ward 7',
+    [{pos:[0,1.6,4],rot:[0,0,0],dur:1},{pos:[0,1.6,1],rot:[0,0,0],dur:4},{pos:[0,1.6,-2],rot:[0,-.1,0],dur:4}],
+    '???','Six beds. Something under the sheets in each one — the shape of a body, perfectly still. Except one monitor: beeping. That bed is empty. At the far end of the ward: the shadow stands facing away from you. The crawler is beneath a bed. You can see its eyes glowing in the dark.',
+    [{text:'Check the monitor.',action:nMonitor},{text:'Look under the bed.',action:nUnderBed},{text:'Move on. Don\'t stop.',action:nOperate}],false
+  );
+}
+function nMonitor(){
+  animCam([{pos:[0,1.6,-2],rot:[0,-.1,0],dur:1},{pos:[1.7,1.0,-4.5],rot:[.3,-.4,0],dur:3.5}],()=>{
+    dropSanity(10);sfx.creak();
+    caption('???','The monitor shows a heartbeat. Regular. 72 BPM. Patient name: yours. Admission: today. Status: admitted. And below, in red: DO NOT LEAVE THE BED. The bed is empty.',
+    ()=>showC([{text:'Get to the operating room.',action:nOperate},{text:'Check under the bed.',action:nUnderBed}]));
+  });
+}
+function nUnderBed(){
+  animCam([{pos:[0,1.6,-2],rot:[0,-.1,0],dur:1},{pos:[-1.7,.28,-4.5],rot:[.62,0,0],dur:3.5}],()=>{
+    doJump(()=>caption('???','Nothing. Dust. And scratched into the underside of the frame — hundreds of names. All yours. Like someone spent years under here writing the same name over and over.',
+    ()=>showC([{text:'Operating room. Move.',action:nOperate}])));
+  });
+}
+function nOperate(){
+  sfx.door();
+  sc3d(buildOperating,'Chapter II — The Operating Room',
+    [{pos:[0,1.6,4],rot:[0,0,0],dur:1},{pos:[0,1.6,1.8],rot:[0,0,0],dur:3},{pos:[0,1.6,.2],rot:[0,0,0],dur:4}],
+    '???','The operating table has a body-shaped lump under the sheet. The shadow stands on the other side, watching you across the table. The surgical lamp swings once — then locks on you. The instrument tray is laid out. For someone exactly your size.',
+    [{text:'Pull back the sheet.',action:nSheet},{text:'Read the patient chart.',action:nChart},{text:'Find the exit now.',action:nEscape2}],false
+  );
+}
+function nChart(){
+  animCam([{pos:[0,1.6,.2],rot:[0,0,0],dur:1},{pos:[2.2,1.5,.8],rot:[0,-.5,0],dur:3}],()=>{
+    dropSanity(12);sfx.scratch();
+    caption('???','Patient: you. Diagnosis: still here. Procedure: not yet. Physician notes: "Subject continues to search for the exit. As expected. As always. Procedure delayed until subject accepts."',
+    ()=>showC([{text:'Pull back the sheet.',action:nSheet},{text:'Run for the exit.',action:nEscape2}]));
+  });
+}
+function nSheet(){
+  animCam([{pos:[0,1.6,.2],rot:[0,0,0],dur:1},{pos:[0,1.18,.05],rot:[.38,0,0],dur:3.5}],()=>{
+    doJump(()=>{setRedVign(true);caption('???','Empty. But the sheet is still warm. Behind you — the door you entered through is now shut. No handle on this side. You never heard it close.',
+    ()=>showC([{text:'There has to be another way out.',action:nEscape2}]));});
+  });
+}
+function nEscape2(){
+  sfx.door();setRedVign(false);doFlash(.25);transition(()=>{
+    sc3d(buildHauntedHall,'Chapter III — The House',
+      [{pos:[0,1.6,3.5],rot:[0,0,0],dur:1},{pos:[0,1.6,1.5],rot:[0,.1,0],dur:4},{pos:[-1,1.6,.1],rot:[0,.28,0],dur:3}],
+      '???','Your childhood home. You know these walls. You grew up here. But the portraits have all been painted black — all except one. Yours. It\'s facing the wall. At the top of the stairs: a shadow. It turns, slowly, and descends toward you.',
+      [{text:'Turn your portrait around.',action:nPortrait},{text:'Back away. Living room.',action:nLiving},{text:'Stand your ground. Face the shadow.',action:nLiving}]
+    );
+  });
+}
+function nPortrait(){
+  animCam([{pos:[-1,1.6,.1],rot:[0,.28,0],dur:1},{pos:[-2.3,2.0,-4.5],rot:[.04,0,0],dur:3.5}],()=>{
+    doJump(()=>{dropSanity(10);caption('???','The portrait is of you. As you are. Right now. In this room. With the exact expression on your face that you have right now. The paint is wet. It was just made.',
+    ()=>showC([{text:'Go to the living room.',action:nLiving}]));});
+  });
+}
+function nLiving(){
+  sfx.creak();sfx.door();
+  sc3d(buildLiving,'Chapter III — The Living Room',
+    [{pos:[0,1.6,4.5],rot:[0,0,0],dur:1},{pos:[0,1.6,2],rot:[0,0,0],dur:4},{pos:[0,1.6,.2],rot:[0,.32,0],dur:3}],
+    '???','The fireplace is lit. The rocking chair in the corner is moving. The mirror on the left wall shows the room — but in the reflection, someone is sitting on the sofa. You turn. The sofa is empty. You look back at the mirror. The reflection is looking at you.',
+    [{text:'Look in the mirror.',action:nMirror},{text:'Sit in the rocking chair.',action:nChair},{text:'Go to the basement.',action:nBasement}],false
+  );
+}
+function nMirror(){
+  animCam([{pos:[0,1.6,.2],rot:[0,.32,0],dur:1},{pos:[-3.75,1.6,.1],rot:[0,Math.PI/2,0],dur:4}],()=>{
+    dropSanity(18);sfx.whisper();doFlash(.2);setRedVign(true);
+    caption('???','Your reflection. But it moves half a second after you do. Then it stops moving entirely. And turns its head. Slowly. Looking at something behind you. You didn\'t turn your head. It smiles. You didn\'t smile.',
+    ()=>showC([{text:'Look away. Basement. Now.',action:nBasement},{text:'Keep looking.',action:nEndMirror}]));
+  });
+}
+function nChair(){
+  animCam([{pos:[0,1.6,.2],rot:[0,.32,0],dur:1},{pos:[-3.4,1.5,2.8],rot:[0,Math.PI*.38,0],dur:4}],()=>{
+    doJump(()=>{sfx.creak();caption('???','Warm. The seat is warm. White hair on the armrest — long and fine. The chair is still rocking. You are not touching it. Something cold puts its hand on your shoulder from behind.',
+    ()=>showC([{text:'Go to the basement.',action:nBasement}]));});
+  });
+}
+function nBasement(){
+  setRedVign(false);sfx.door();
+  sc3d(buildBasement,'Chapter III — The Basement',
+    [{pos:[0,1.6,3.5],rot:[0,0,0],dur:1},{pos:[0,1.6,1],rot:[0,0,0],dur:4},{pos:[0,1.6,-1.5],rot:[0,-.18,0],dur:4}],
+    '???','The bulb swings. In the dark between its arcs: the shadow moves closer each time the light passes over it. The crawler circles behind the boxes. On the far wall, in something that is not paint: YOU WERE NEVER GOING TO LEAVE. At the end of the room — a door. Light underneath it. Real light.',
+    [{text:'Walk to the door.',action:nFinalChoice},{text:'There\'s something behind you.',action:nFinalChoice}],true
+  );
+}
+function nFinalChoice(){
+  animCam([{pos:[0,1.6,-1.5],rot:[0,-.18,0],dur:1},{pos:[0,1.6,-3.8],rot:[0,.02,0],dur:5}],()=>{
+    sfx.creak();stopHB();
+    caption('???','The shadow stops. Twenty feet away. Just watching. The door is right there. The light under it is cold and real. This is the way out. Or it is the next room.',
+    ()=>showC([{text:'Open the door. Walk through.',action:nSurvive},{text:'Turn back. You need to understand.',action:nEndGoBack}]));
+  });
+}
+function nSurvive(){
+  sfx.survive();doFlash(.85);stopAmb();stopHB();
+  setTimeout(()=>goEnd(true,'YOU ESCAPED','You ran until your legs gave out. You never went back. You never told anyone what you saw.\n\nSome nights you still hear the breathing. Some mornings you find photographs on your phone — places you don\'t remember going.\n\nBut you\'re alive. For now, that\'s enough.'),550);
+}
+
+// ── DEAD ENDS ──
+function nEndFace(){doJump(()=>goEnd(false,'FACE TO FACE','It was you. Exact in every detail — except the eyes. Where yours held fear, its held only patience. It reached out and whispered: "Finally. I\'ve been so lonely."'));}
+function nEndScream(){doJump(()=>goEnd(false,'IT FOUND YOU','You ran blind and screaming. The last thing you heard was your own scream — played back slightly wrong. Like an echo that learned to hunt.'));}
+function nEndLastMatch(){doJump(()=>goEnd(false,'YOU LOOKED AGAIN','It was closer. Much closer. In the three seconds of light before dark returned, you also saw this: there was no door. There had never been a door. Only walls. Only tallies. Yours, at the end, would make it an even thousand.'));}
+function nEndLookBehind(){doJump(()=>goEnd(false,'YOU LOOKED BEHIND YOU','The answer to a question philosophers have debated for centuries was standing right behind you. It had your face. It always had. You had simply never been in the right position to see it.'));}
+function nEndMirror(){doJump(()=>goEnd(false,'YOU KEPT LOOKING','The reflection raised one hand and pressed it flat against the inside of the glass. You pressed yours against it. The glass was warm. Then your hand went through. Then you followed it.'));}
+function nEndGoBack(){goEnd(false,'YOU RETURNED','You walked back through the house. Through the ward. Through the corridor. Through the cell.\n\nIn the morning, someone found a photograph on the road — a person mid-stride, reaching for something just out of frame.\n\nOn the back, in your handwriting: "I almost made it this time."');}
+
+// ══ TRANSITIONS ══
+function transition(cb){
+  const lt=document.getElementById('level-trans')||(() =>{const d=document.createElement('div');d.id='level-trans';d.style.cssText='position:fixed;inset:0;background:#000;z-index:90;opacity:0;pointer-events:none;transition:opacity .75s';document.body.appendChild(d);return d;})();
+  lt.style.pointerEvents='all';lt.style.opacity='1';
+  setTimeout(()=>{cb();lt.style.opacity='0';setTimeout(()=>lt.style.pointerEvents='none',800);},750);
+}
+
+// ══ END ══
+function goEnd(survived,title,msg){
+  stopAmb();stopHB();clrC();
+  setTimeout(()=>{
+    const es=document.getElementById('endscreen');es.style.display='flex';
+    const et=document.getElementById('end-title');et.textContent=title;et.className=survived?'sur':'dead';
+    document.getElementById('end-msg').textContent=msg;
+    if(survived)sfx.survive();else sfx.death();
+  },480);
+}
+
+// ══ RENDER LOOP ══
+let last=0,frame=0,particles=[];
+function loop(ts){
+  requestAnimationFrame(loop);
+  const dt=Math.min((ts-last)/1000,.05);last=ts;frame++;
+  if(camAnim)camAnim.update(dt);
+
+  // flicker lights
+  flickList.forEach(fl=>{
+    fl.phase+=fl.spd;
+    if(fl.intense){
+      if(Math.random()<.042){fl.lt.intensity=fl.base*.04;setTimeout(()=>fl.lt.intensity=fl.base*.75,55);setTimeout(()=>fl.lt.intensity=fl.base*.1,115);setTimeout(()=>fl.lt.intensity=fl.base,195);}
+      else fl.lt.intensity=fl.base*(.82+Math.sin(fl.phase)*.18);
+    } else if(fl.hospital){
+      if(Math.random()<.0075){fl.lt.intensity=fl.base*.08;setTimeout(()=>fl.lt.intensity=fl.base,145);}
+      else fl.lt.intensity=fl.base*(.92+Math.sin(fl.phase)*.08);
+    } else if(fl.fire){
+      fl.lt.intensity=fl.base*(.72+Math.sin(fl.phase)*.28+Math.sin(fl.phase*2.4)*.1);
+      if(fl.lt.color)fl.lt.color.setHSL(.07-.025*Math.sin(fl.phase*.5),.92,.5);
+    } else fl.lt.intensity=fl.base*(.9+Math.sin(fl.phase)*.1);
+  });
+
+  // entity updates
+  entities.forEach(e=>{
+    const ud=e.userData;
+    if(!ud)return;
+    ud.t=(ud.t||0)+dt;
+    if(ud.type==='shadow'){
+      // bob up and down
+      e.position.y=Math.sin(ud.t*1.8)*(ud.bobAmp||.04);
+      // slight sway
+      e.rotation.z=Math.sin(ud.t*1.1)*(ud.swayAmp||.012);
+      // patrol movement
+      if(ud.patrol&&ud.patrol.length>1){
+        const target=ud.patrol[ud.pi||0];
+        e.position.x+=(target.x-e.position.x)*.008;
+        e.position.z+=(target.z-e.position.z)*.008;
+        if(Math.abs(e.position.x-target.x)<.1&&Math.abs(e.position.z-target.z)<.1){ud.pi=((ud.pi||0)+1)%ud.patrol.length;}
+        // face camera direction
+        e.rotation.y=Math.atan2(camera.position.x-e.position.x,camera.position.z-e.position.z);
+      }
+      if(ud.approaching){
+        e.position.z+=(camera.position.z+2-e.position.z)*(ud.speed||.003);
+        e.rotation.y=Math.atan2(camera.position.x-e.position.x,camera.position.z-e.position.z);
+      }
+      if(ud.watching){
+        e.rotation.y=Math.atan2(camera.position.x-e.position.x,camera.position.z-e.position.z);
+      }
+      // eye glow flicker
+      if(ud.eyeGlow)ud.eyeGlow.intensity=.3+Math.sin(ud.t*4)*.2;
+    } else if(ud.type==='crawler'){
+      e.position.y=.05+Math.abs(Math.sin(ud.t*3))*.03;
+      e.rotation.z=Math.sin(ud.t*4)*.08;
+      if(!ud.hiding){
+        if(ud.patrol===null&&ud.targetZ!==undefined){
+          e.position.z+=(ud.targetZ-e.position.z)*.006;
+          e.rotation.y=Math.atan2(camera.position.x-e.position.x,camera.position.z-e.position.z);
+        }
+        if(ud.circling){
+          const angle=ud.t*(ud.speed||.012)*8;
+          e.position.x=ud.circleCenter.x+Math.cos(angle)*ud.circleR;
+          e.position.z=ud.circleCenter.z+Math.sin(angle)*ud.circleR;
+          e.rotation.y=angle+Math.PI/2;
+        }
+      }
+    } else if(ud.type==='ghost'){
+      if(ud.orbitR){
+        const angle=ud.t*(ud.orbitSpeed||.008)*60;
+        e.position.x=Math.cos(angle)*ud.orbitR;
+        e.position.z=Math.sin(angle)*ud.orbitR;
+        e.position.y=(ud.orbitY||1)+Math.sin(ud.t*1.2)*(ud.floatAmp||.15);
+        e.rotation.y=angle+Math.PI;
+      } else if(ud.driftDir!==undefined){
+        e.position.x+=ud.driftDir*dt*.25;
+        e.position.y=1.2+Math.sin(ud.t*.9)*.2;
+        if(Math.abs(e.position.x)>ud.driftRange*.5)ud.driftDir*=-1;
+      }
+      if(e.children){e.children.forEach(c=>{if(c.material&&c.material.transparent)c.material.opacity=.12+Math.sin(ud.t*1.4)*.08;});}
+    } else if(ud.type==='rocking'){
+      e.rotation.z=Math.sin(ud.t*(ud.spd||1.1))*(ud.amp||.05);
+    } else if(ud.type==='swinging'){
+      e.rotation.z=Math.sin(ud.t*(ud.spd||.8))*(ud.amp||.4);
+    } else if(ud.type==='mirrorFlicker'){
+      if(e.material)e.material.opacity=.75+Math.sin(ud.t*2.2)*.15;
+    } else if(ud.type==='portrait'){
+      // portrait eyes glow occasionally
+    }
+  });
+
+  // update all particle systems
+  scObj.forEach(o=>{
+    if(o instanceof THREE.Points&&o.geometry.attributes.velocity){
+      const pos=o.geometry.attributes.position.array;
+      const vel=o.geometry.attributes.velocity.array;
+      for(let i=0;i<pos.length/3;i++){
+        pos[i*3]+=vel[i*3]*dt*60;pos[i*3+1]+=vel[i*3+1]*dt*60;pos[i*3+2]+=vel[i*3+2]*dt*60;
+        if(pos[i*3+1]>o.userData.height||Math.abs(pos[i*3])>o.userData.spread*.6){
+          pos[i*3]=(Math.random()-.5)*o.userData.spread;pos[i*3+1]=0;pos[i*3+2]=(Math.random()-.5)*o.userData.spread;
+        }
+      }
+      o.geometry.attributes.position.needsUpdate=true;
+    }
+  });
+
+  // random atmosphere sounds
+  if(frame%380===0&&Math.random()<.32)sfx.whisper();
+  if(frame%220===0&&Math.random()<.18)sfx.creak();
+  if(frame%180===0&&Math.random()<.12)sfx.moan();
+
+  renderer.render(scene,camera);
+}
+
+// set particle userData for height/spread
+const _origMakeP=makeParticles;
+// patch particles so they store spread/height on the Points object
+function makeParticles2(count,col,sz,spread,height,vel){
+  const p=_origMakeP(count,col,sz,spread,height,vel);
+  p.pts.userData.spread=spread;p.pts.userData.height=height;
+  return p;
+}
+
+// ══ SHAKE CSS ══
+const stkStyle=document.createElement('style');
+stkStyle.textContent='@keyframes shk{0%,100%{transform:none}20%{transform:translate(-5px,-2px)}40%{transform:translate(5px,3px)}60%{transform:translate(-3px,1px)}80%{transform:translate(3px,-2px)}}';
+document.head.appendChild(stkStyle);
+
+// ══ START ══
+function startGame(){
+  goAC();
+  const t=document.getElementById('title');t.style.transition='opacity 1.1s';t.style.opacity='0';
+  setTimeout(()=>{t.style.display='none';startAmb();startHB(1100);nStart();loop(0);},1100);
+}
+</script>
+</body>
+</html>
